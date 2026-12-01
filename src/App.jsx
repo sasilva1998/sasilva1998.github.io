@@ -122,6 +122,39 @@ function SkillsSnapshot({ highlights, groups, researchStrengths, summary }) {
   );
 }
 
+function ProjectHighlights({ highlights }) {
+  if (!highlights?.length) {
+    return null;
+  }
+
+  return (
+    <ul className="project-highlights">
+      {highlights.map((highlight) => (
+        <li key={highlight}>{highlight}</li>
+      ))}
+    </ul>
+  );
+}
+
+function ProjectVideo({ project }) {
+  if (!project.videoEmbedUrl) {
+    return null;
+  }
+
+  return (
+    <div className="project-media">
+      <iframe
+        className="project-video"
+        src={project.videoEmbedUrl}
+        title={project.videoTitle ?? project.title}
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+        referrerPolicy="strict-origin-when-cross-origin"
+        allowFullScreen
+      />
+    </div>
+  );
+}
+
 function ProjectCard({ project, compact = false, showTitle = false }) {
   return (
     <article className={`project-card${compact ? " project-card-compact" : ""}`}>
@@ -135,20 +168,10 @@ function ProjectCard({ project, compact = false, showTitle = false }) {
       {showTitle ? <h3 className="project-card-title">{project.title}</h3> : null}
 
       {project.summary ? <p className="project-summary">{project.summary}</p> : null}
+      <ProjectHighlights highlights={project.highlights} />
       {project.impact ? <p className="project-impact">{project.impact}</p> : null}
 
-      {project.videoEmbedUrl ? (
-        <div className="project-media">
-          <iframe
-            className="project-video"
-            src={project.videoEmbedUrl}
-            title={project.videoTitle ?? project.title}
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-          />
-        </div>
-      ) : null}
+      <ProjectVideo project={project} />
 
       {project.tags?.length ? (
         <div className="tag-row" aria-label="Project tags">
@@ -182,7 +205,7 @@ function ProjectCard({ project, compact = false, showTitle = false }) {
   );
 }
 
-function ProjectsPage({ projects }) {
+function ProjectsPage({ projects, intro }) {
   return (
     <div className="page-shell" id="top">
       <header className="hero section reveal delay-1">
@@ -201,6 +224,7 @@ function ProjectsPage({ projects }) {
         <div className="subpage-copy">
           <p className="eyebrow">Projects</p>
           <h1>Projects</h1>
+          {intro ? <p className="hero-intro">{intro}</p> : null}
 
           {projects.map((project) => (
             <div className="subpage-project" key={`${project.title}-${project.year}`}>
@@ -216,7 +240,8 @@ function ProjectsPage({ projects }) {
               <div className="subpage-project-layout">
                 <div className="subpage-project-copy">
                   <p className="project-summary">{project.summary}</p>
-                  <p className="project-impact">{project.impact}</p>
+                  <ProjectHighlights highlights={project.highlights} />
+                  {project.impact ? <p className="project-impact">{project.impact}</p> : null}
                 </div>
 
                 {project.image ? (
@@ -226,13 +251,17 @@ function ProjectsPage({ projects }) {
                 ) : null}
               </div>
 
-              <div className="tag-row" aria-label="Project tags">
-                {project.tags.map((tag) => (
-                  <span className="tag" key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
+              <ProjectVideo project={project} />
+
+              {project.tags?.length ? (
+                <div className="tag-row" aria-label="Project tags">
+                  {project.tags.map((tag) => (
+                    <span className="tag" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              ) : null}
 
               {project.links?.length ? (
                 <div className="project-link-row">
@@ -274,6 +303,7 @@ export default function App() {
     photoCaption,
     primaryLink,
     projects = [],
+    projectsIntro,
     profileImage,
     profileImageAlt,
     quickFacts,
@@ -328,7 +358,7 @@ export default function App() {
   }, [page]);
 
   if (page === "projects") {
-    return <ProjectsPage projects={projectArchive} />;
+    return <ProjectsPage intro={projectsIntro} projects={projectArchive} />;
   }
 
   return (
